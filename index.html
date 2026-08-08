@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CULMIN8 — Power Hour Engine</title>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #12161d;
+    --panel-border: #1f242e;
+    --text: #e8eaed;
+    --text-dim: #8a919c;
+    --purple: #7c6cf0;
+    --cyan: #35d6d6;
+    --amber: #f5a623;
+    --amber-dark: #d9430c;
+    --green: #2ecc71;
+    --red: #e05252;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Segoe UI, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px 16px;
+  }
+  .back-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text); font-size: 18px; cursor: pointer;
+    border: 1px solid var(--panel-border);
+  }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; color: var(--text); }
+  .brand sup { font-size: 9px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .bell {
+    position: relative; width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--panel-border);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .bell .badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--cyan); color: #032; font-size: 10px; font-weight: 700;
+    border-radius: 10px; padding: 1px 5px; border: 2px solid var(--bg);
+  }
+  .menu-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--panel-border);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text);
+  }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.3px;
+    border: 1px solid var(--panel-border); color: var(--text-dim);
+    background: rgba(255,255,255,0.03); white-space: nowrap;
+  }
+  .tab.active { border-color: var(--cyan); color: var(--cyan); background: rgba(53,214,214,0.08); }
+  .card {
+    margin: 0 16px 16px; background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 22px 20px;
+  }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-header .icon { font-size: 26px; line-height: 1; }
+  .engine-pill {
+    display: flex; align-items: center; gap: 8px; background: rgba(245,166,35,0.12);
+    color: var(--amber); border: 1px solid rgba(245,166,35,0.3);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  h1.card-title { font-size: 30px; font-weight: 800; margin: 0; letter-spacing: -0.5px; }
+  .card-desc { color: var(--text-dim); font-size: 15px; line-height: 1.4; margin: 0 0 20px; }
+  .time-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .time-label { font-size: 11px; letter-spacing: 1.5px; color: var(--text-dim); font-family: "SF Mono", Menlo, monospace; margin-bottom: 6px; }
+  .time-value { font-size: 26px; font-weight: 700; color: var(--green); font-family: "SF Mono", Menlo, monospace; }
+  .refresh-btn {
+    width: 46px; height: 46px; border-radius: 14px; background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(46,204,113,0.3); display: flex; align-items: center; justify-content: center;
+    color: var(--green); font-size: 20px; cursor: pointer; transition: transform 0.4s ease;
+  }
+  .refresh-btn.spinning { animation: spin 0.6s linear; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .divider { border-top: 1px solid var(--panel-border); margin: 18px 0 20px; }
+  .gauge-block { margin-bottom: 8px; }
+  .gauge-block + .gauge-block { margin-top: 24px; }
+  .gauge-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 16px; }
+  .gauge-label { font-size: 16px; font-weight: 700; line-height: 1.35; display: flex; gap: 8px; align-items: flex-start; }
+  .gauge-label .em { font-size: 15px; }
+  .gauge-value { text-align: right; font-size: 21px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+  .gauge-value .sub { display: block; font-size: 15px; font-weight: 700; }
+  .slider-track { position: relative; height: 14px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: visible; margin-bottom: 10px; }
+  .slider-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; }
+  .fill-amber { background: linear-gradient(90deg, #d9430c, #f5a623); }
+  .fill-green { background: linear-gradient(90deg, #1a8f4a, #2ecc71); }
+  .fill-bipolar-neg { background: linear-gradient(90deg, #e05252, #b23a3a); }
+  .slider-thumb {
+    position: absolute; top: 50%; width: 26px; height: 26px; background: #fff;
+    border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.5); transform: translate(-50%, -50%);
+  }
+  .slider-mid-tick { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: rgba(255,255,255,0.15); }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); font-weight: 600; line-height: 1.3; }
+  .scale-labels div { max-width: 33%; }
+  .scale-labels .end { text-align: right; }
+  .scale-labels .mid { text-align: center; }
+  .engagement-row { display: flex; align-items: center; gap: 10px; margin: 22px 16px 12px; }
+  .eng-btn {
+    display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border); border-radius: 999px; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; color: var(--text-dim); flex: 1; justify-content: center;
+  }
+  .eng-btn.icon-only { flex: 0 0 auto; padding: 10px 14px; }
+  .reply-box {
+    margin: 0 16px 24px; background: rgba(255,255,255,0.03); border: 1px solid var(--panel-border);
+    border-radius: 999px; padding: 16px 20px; color: var(--text-dim); font-size: 15px;
+  }
+  .bullish { color: var(--green); }
+  .bearish { color: var(--red); }
+  .status-banner {
+    margin: 0 16px 16px; padding: 12px 16px; border-radius: 14px; font-size: 13px;
+    font-weight: 700; letter-spacing: 0.3px; text-align: center; border: 1px solid;
+  }
+  .status-live { background: rgba(46,204,113,0.1); border-color: rgba(46,204,113,0.35); color: var(--green); }
+  .status-waiting { background: rgba(245,166,35,0.08); border-color: rgba(245,166,35,0.3); color: var(--amber); }
+  .status-closed { background: rgba(255,255,255,0.04); border-color: var(--panel-border); color: var(--text-dim); }
+  .dimmed { opacity: 0.35; filter: grayscale(0.4); pointer-events: none; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="back-btn">←</div>
+    <div class="brand">GamG8<sup>™</sup></div>
+    <div class="topbar-right">
+      <div class="bell">🔔<span class="badge" id="notifCount">29</span></div>
+      <div class="menu-btn">•••</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab">INVESTIG8</div>
+    <div class="tab">ESTIM8</div>
+    <div class="tab active">VALID8</div>
+    <div class="tab">ILLUMIN8</div>
+    <div class="tab">CHAT8</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">⏳</div>
+      <div class="engine-pill">🕐 POWER HOUR ENGINE</div>
+    </div>
+
+    <h1 class="card-title">CULMIN8</h1>
+    <p class="card-desc">Real-time closing force intensity &amp; directional squeeze forecast (2:30 PM – 4:00 PM EST)</p>
+
+    <div class="time-row">
+      <div>
+        <div class="time-label">EST MARKET TIME</div>
+        <div class="time-value" id="clock">3:06:25 PM</div>
+      </div>
+      <div class="refresh-btn" id="refreshBtn" onclick="refreshData()">⟳</div>
+    </div>
+
+    <div class="status-banner status-waiting" id="statusBanner">CHECKING MARKET WINDOW…</div>
+
+    <div class="divider"></div>
+
+    <div id="gaugeArea">
+      <div class="gauge-block">
+        <div class="gauge-top">
+          <div class="gauge-label"><span class="em">🔥</span> POWER HOUR THERMOMETER (FORCE INTENSITY)</div>
+          <div class="gauge-value" id="forceValue">62.0%<span class="sub">FORCE</span></div>
+        </div>
+        <div class="slider-track">
+          <div class="slider-fill fill-amber" id="forceFill" style="width:62%"></div>
+          <div class="slider-thumb" id="forceThumb" style="left:62%; background:#fff;"></div>
+        </div>
+        <div class="scale-labels">
+          <div>0 (LOW ACTIVITY)</div>
+          <div class="mid">50 (MODERATE DRIFT)</div>
+          <div class="end" style="color:var(--amber)">100 (EXPLOSIVE FORCE)</div>
+        </div>
+      </div>
+
+      <div class="gauge-block">
+        <div class="gauge-top">
+          <div class="gauge-label"><span class="em">🧭</span> SQUEEZE DIRECTIONAL BIAS METER</div>
+          <div class="gauge-value bullish" id="biasValue">MODERATE<span class="sub" id="biasSub">BULLISH (+19.9)</span></div>
+        </div>
+        <div class="slider-track">
+          <div class="slider-mid-tick"></div>
+          <div class="slider-fill fill-green" id="biasFill" style="width:60%"></div>
+          <div class="slider-thumb" id="biasThumb" style="left:60%; background:#fff;"></div>
+        </div>
+        <div class="scale-labels">
+          <div style="color:var(--red)">-100 (BEARISH CASCADE)</div>
+          <div class="mid">0 (NEUTRAL PIN)</div>
+          <div class="end" style="color:var(--green)">+100 (BULLISH SQUEEZE)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="engagement-row">
+    <div class="eng-btn">💬 3</div>
+    <div class="eng-btn">🔁 9</div>
+    <div class="eng-btn">♡ 59</div>
+    <div class="eng-btn icon-only">🔖</div>
+    <div class="eng-btn icon-only">⬆️</div>
+  </div>
+
+  <div class="reply-box">Post your reply</div>
+
+<script>
+  const WINDOW_START_MIN = 14 * 60 + 30;
+  const WINDOW_END_MIN   = 16 * 60;
+
+  function getESTParts() {
+    const now = new Date();
+    const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return { date: est, day: est.getDay(), minutesOfDay: est.getHours() * 60 + est.getMinutes() };
+  }
+
+  function getMarketStatus() {
+    const { day, minutesOfDay } = getESTParts();
+    const isWeekday = day >= 1 && day <= 5;
+    if (!isWeekday) return { state: 'closed', label: 'MARKET CLOSED — WEEKEND. NO POWER HOUR DATA.' };
+    if (minutesOfDay < WINDOW_START_MIN) {
+      const mins = WINDOW_START_MIN - minutesOfDay;
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return { state: 'waiting', label: `POWER HOUR STARTS IN ${h > 0 ? h + 'H ' : ''}${m}M — WINDOW OPENS 2:30 PM EST` };
+    }
+    if (minutesOfDay >= WINDOW_START_MIN && minutesOfDay < WINDOW_END_MIN) {
+      return { state: 'live', label: '🔴 LIVE — POWER HOUR IN SESSION' };
+    }
+    return { state: 'closed', label: 'POWER HOUR ENDED FOR TODAY — RESUMES 2:30 PM EST TOMORROW' };
+  }
+
+  function applyMarketStatus() {
+    const status = getMarketStatus();
+    const banner = document.getElementById('statusBanner');
+    const gaugeArea = document.getElementById('gaugeArea');
+    const refreshBtn = document.getElementById('refreshBtn');
+    banner.textContent = status.label;
+    banner.className = 'status-banner status-' + status.state;
+    if (status.state === 'live') {
+      gaugeArea.classList.remove('dimmed');
+      refreshBtn.style.pointerEvents = 'auto';
+      refreshBtn.style.opacity = '1';
+    } else {
+      gaugeArea.classList.add('dimmed');
+      refreshBtn.style.pointerEvents = 'none';
+      refreshBtn.style.opacity = '0.3';
+    }
+    return status.state;
+  }
+
+  function updateClock() {
+    const { date } = getESTParts();
+    let h = date.getHours();
+    const m = date.getMinutes().toString().padStart(2,'0');
+    const s = date.getSeconds().toString().padStart(2,'0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById('clock').textContent = `${h}:${m}:${s} ${ampm}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function computeForceIntensity() {
+    const base = 62.0;
+    const jitter = (Math.random() - 0.5) * 2;
+    return Math.max(0, Math.min(100, base + jitter));
+  }
+
+  function computeDirectionalBias() {
+    const base = 19.9;
+    const jitter = (Math.random() - 0.5) * 3;
+    return Math.max(-100, Math.min(100, base + jitter));
+  }
+
+  function biasLabel(score) {
+    const abs = Math.abs(score);
+    let strength;
+    if (abs < 10) strength = 'NEUTRAL';
+    else if (abs < 30) strength = 'MODERATE';
+    else if (abs < 60) strength = 'STRONG';
+    else strength = 'EXTREME';
+    const dir = score >= 0 ? 'BULLISH' : 'BEARISH';
+    return { strength, dir, colorClass: score >= 0 ? 'bullish' : 'bearish' };
+  }
+
+  function render(force, bias) {
+    document.getElementById('forceValue').innerHTML = `${force.toFixed(1)}%<span class="sub">FORCE</span>`;
+    document.getElementById('forceFill').style.width = force + '%';
+    document.getElementById('forceThumb').style.left = force + '%';
+    const label = biasLabel(bias);
+    const biasEl = document.getElementById('biasValue');
+    biasEl.className = 'gauge-value ' + label.colorClass;
+    biasEl.innerHTML = `${label.strength}<span class="sub" id="biasSub">${label.dir} (${bias >= 0 ? '+' : ''}${bias.toFixed(1)})</span>`;
+    const pos = (bias + 100) / 2;
+    document.getElementById('biasFill').style.width = pos + '%';
+    document.getElementById('biasThumb').style.left = pos + '%';
+    document.getElementById('biasFill').className = 'slider-fill ' + (bias >= 0 ? 'fill-green' : 'fill-bipolar-neg');
+  }
+
+  function refreshData() {
+    if (applyMarketStatus() !== 'live') return;
+    const btn = document.getElementById('refreshBtn');
+    btn.classList.add('spinning');
+    setTimeout(() => btn.classList.remove('spinning'), 600);
+    const force = computeForceIntensity();
+    const bias = computeDirectionalBias();
+    render(force, bias);
+  }
+
+  applyMarketStatus();
+  render(62.0, 19.9);
+  setInterval(refreshData, 15000);
+  setInterval(applyMarketStatus, 1000);
+</script>
+
+</body>
+</html>
